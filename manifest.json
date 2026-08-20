@@ -1,0 +1,10 @@
+{
+  "name": "HoopTrack Pro",
+  "short_name": "HoopTrack",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#10131A",
+  "theme_color": "#10131A",
+  "description": "Basketball training tracker and workout planner.",
+  "icons": []
+}

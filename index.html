@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#10131A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HoopTrack Pro" />
+  <link rel="manifest" href="manifest.json" />
+  <title>HoopTrack Pro</title>
+  <style>
+    :root{--ink:#10131A;--panel:#181D27;--panel2:#1F2531;--line:#2B3242;--chalk:#F4EFE6;--smoke:#8B93A3;--rim:#E8672C;--wood:#C9A26A;--make:#4FB286;--miss:#D9534F}
+    *{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--chalk);font-family:Inter,system-ui,-apple-system,sans-serif}
+    button,input,select{font:inherit}button{cursor:pointer}.app{max-width:520px;margin:auto;min-height:100vh;background:var(--ink)}
+    header{position:sticky;top:0;z-index:5;padding:17px 16px 13px;background:rgba(16,19,26,.97);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:end}
+    .brand{font-weight:900;font-size:21px;letter-spacing:.05em}.brand b{color:var(--rim)}.sub{font-size:11px;color:var(--smoke);text-transform:uppercase;letter-spacing:.15em}
+    main{padding:15px 14px 92px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:10px}
+    .eyebrow{font-size:10px;color:var(--smoke);letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px;font-weight:800}.hero{display:flex;justify-content:space-between;align-items:start}
+    h1,h2,h3{margin:0}.name{font-size:27px;font-weight:850}.rating{border:1px solid var(--rim);border-radius:10px;padding:7px 12px;text-align:center}.rating strong{display:block;color:var(--rim);font-size:25px}.rating small{color:var(--smoke)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+    .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px;text-align:center}.stat strong{display:block;font-size:20px}.stat span{font-size:10px;color:var(--smoke)}
+    .btn{border:0;border-radius:9px;padding:10px 12px;font-weight:800;background:var(--rim);color:white}.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--chalk)}.btn.full{width:100%}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.tabs button,.nav button{background:var(--panel);border:1px solid var(--line);color:var(--smoke);border-radius:9px;padding:9px 5px;font-weight:700;font-size:11px}.tabs button.active,.nav button.active{color:var(--chalk);border-color:var(--rim);background:var(--panel2)}
+    .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:rgba(24,29,39,.98);border-top:1px solid var(--line);z-index:10}
+    .nav button{border:0;background:transparent}.nav button.active{color:var(--rim)}
+    label{font-size:10px;color:var(--smoke);display:block;margin-bottom:4px}.field{margin-bottom:9px}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--chalk);outline:none}input:focus,select:focus{border-color:var(--rim)}
+    .list{display:flex;flex-direction:column;gap:7px}.row{display:flex;align-items:center;gap:10px;padding:11px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.grow{flex:1;min-width:0}.muted{color:var(--smoke);font-size:11px}.accent{color:var(--rim)}.gold{color:var(--wood)}
+    .progress{height:7px;background:var(--panel2);border-radius:5px;overflow:hidden}.progress i{display:block;height:100%;background:var(--rim)}
+    .pill{display:inline-block;padding:4px 7px;border-radius:99px;background:var(--panel2);color:var(--smoke);font-size:10px;margin:2px}
+    .section{margin-top:19px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}.section h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+    .workout{padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:7px}.workout strong{font-size:13px}.workout p{margin:4px 0 0;color:var(--smoke);font-size:11px;line-height:1.4}
+    .check{width:25px;height:25px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--make);float:right}.done{opacity:.6}
+    .toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:9px 13px;border-radius:9px;font-size:12px;z-index:20}
+  </style>
+</head>
+<body><div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script>
+const {useState,useEffect,useMemo}=React;
+const KEY="hooptrack-pro-v3";
+const CATS={
+ shooting:{label:"Shooting",mode:"makes",color:"#E8672C",drills:[
+  ["Form Shooting","5 x 10 close-range makes. Perfect the same release every rep."],
+  ["Free Throws","5 x 10. Record every make and miss."],["5-Spot 3s","5 spots x 10 shots. Game-speed feet."],
+  ["Catch & Shoot","5 spots x 8. Shot-ready on every catch."],["Pull-Up Series","5 left + 5 right from each elbow."],["Pressure Free Throws","Make 2 in a row before moving on."]
+ ]},
+ finishing:{label:"Finishing",mode:"makes",color:"#C9A26A",drills:[
+  ["Mikan","3 x 20 alternating finishes."],["Reverse Finishes","10 each side."],["Euro Step","3 x 8 each side."],
+  ["Floaters","3 x 10 each hand."],["Contact Finishes","3 x 8 strong finishes."],["Wrong-Foot Finishes","3 x 8 each side."]
+ ]},
+ ballhandling:{label:"Ball Handling",mode:"minutes",color:"#4FB286",drills:[
+  ["Pound Series","3 x 45 sec: right, left, crossover, between, behind."],["Combo Chains","4 x 60 sec. Chain 2–3 moves."],
+  ["Two-Ball Control","4 x 45 sec. Same and alternating rhythm."],["Cone Weave","6 rounds. Change speed at every cone."],
+  ["Tight-Space Attack","5 x 60 sec. Stay inside a small square."],["Game-Speed Attacks","10 full-speed attacks into a finish."]
+ ]},
+ defense:{label:"Defense",mode:"minutes",color:"#7B9EDB",drills:[
+  ["Defensive Stance","5 x 45 sec. Hips low, chest up."],["Slide Shuttle","5 rounds. No crossing feet."],
+  ["Closeout + Slide","4 x 6 reps. Chop feet into balance."],["Mirror Drill","5 x 45 sec with a partner."],
+  ["Deflection Drill","5 x 60 sec. Active hands."],["Defensive Conditioning","6 hard 20-sec efforts, full recovery."]
+ ]},
+ strength:{label:"Strength",mode:"minutes",color:"#B77CFF",drills:[
+  ["Split Squat","3 x 8 each leg, controlled."],["Push-Ups","3 x 8–15, clean reps."],["Bodyweight Squat","3 x 12."],
+  ["Glute Bridge","3 x 12."],["Calf Raises","3 x 15."],["Core Circuit","3 rounds: plank, dead bug, side plank."]
+ ]},
+ speed:{label:"Speed / Agility",mode:"minutes",color:"#F2C94C",drills:[
+  ["Acceleration Starts","6 x 10–15 yd fast starts."],["Lateral Shuffle","6 x 15 sec."],["5-10-5 Shuttle","5 quality reps."],
+  ["Quick Feet","5 x 30 sec."],["Change of Direction","6 reps each direction."],["Sprint + Finish","6 full-speed reps."]
+ ]},
+ conditioning:{label:"Conditioning",mode:"minutes",color:"#58A6FF",drills:[
+  ["Sprint Intervals","8 short sprints with full recovery."],["Slide Shuttle","6 rounds."],["Jump Rope","8 x 45 sec."],
+  ["Shot + Sprint","Shoot, sprint, recover, repeat."],["Agility Ladder","6 clean rounds."],["Full-Court Runs","6 quality efforts."]
+ ]}
+};
+const ALL=Object.keys(CATS);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const today=()=>new Date().toISOString().slice(0,10);
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch{return null}}
+const initial=load()||{profile:{name:"Player"},logs:[],games:[],goals:[],completed:{},plans:[]};
+function save(s){localStorage.setItem(KEY,JSON.stringify(s))}
+function pct(m,a){return a?Math.round(m/a*100):0}
+function daysAgo(d){return Math.floor((new Date(today())-new Date(d))/86400000)}
+function rating(logs,cat){
+ const a=logs.filter(x=>x.cat===cat&&daysAgo(x.date)>=0&&daysAgo(x.date)<30);
+ if(CATS[cat].mode==="makes"){let m=a.reduce((s,x)=>s+x.makes,0),t=a.reduce((s,x)=>s+x.attempts,0);return t?Math.min(99,Math.max(20,Math.round(pct(m,t)*.75+Math.min(t/300,1)*25))):30}
+ return Math.min(99,25+Math.min(a.length,10)*4+Math.min(a.reduce((s,x)=>s+x.minutes,0)/150,1)*34)
+}
+function App(){
+ const [s,setS]=useState(initial),[tab,setTab]=useState("home"),[cat,setCat]=useState("shooting"),[toast,setToast]=useState("");
+ useEffect(()=>save(s),[s]);
+ const ratings=useMemo(()=>Object.fromEntries(ALL.map(c=>[c,rating(s.logs,c)])),[s.logs]);
+ const overall=Math.round(ALL.map(c=>ratings[c]).reduce((a,b)=>a+b,0)/ALL.length);
+ const streak=useMemo(()=>{let dates=new Set(s.logs.map(x=>x.date)),d=new Date();let st=0;if(!dates.has(today()))d.setDate(d.getDate()-1);while(dates.has(d.toISOString().slice(0,10))){st++;d.setDate(d.getDate()-1)}return st},[s.logs]);
+ function notify(x){setToast(x);setTimeout(()=>setToast(""),1400)}
+ function addLog(x){setS({...s,logs:[{...x,id:uid()},...s.logs]});notify("Session saved")}
+ function addGame(x){setS({...s,games:[{...x,id:uid()},...s.games]});notify("Game saved")}
+ function addGoal(x){setS({...s,goals:[{...x,id:uid()},...s.goals]});notify("Goal created")}
+ function logQuick(c){setCat(c);setTab("train")}
+ return <div className="app">
+  <header><div className="brand">HOOP<b>TRACK</b></div><div className="sub">{tab}</div></header>
+  <main>
+   {tab==="home"&&<Home s={s} setS={setS} ratings={ratings} overall={overall} streak={streak} quick={logQuick} setTab={setTab}/>}
+   {tab==="train"&&<Train s={s} cat={cat} setCat={setCat} addLog={addLog}/>}
+   {tab==="progress"&&<Progress s={s} ratings={ratings} overall={overall}/>}
+   {tab==="goals"&&<Goals s={s} setS={setS} addGoal={addGoal}/>}
+   {tab==="games"&&<Games s={s} addGame={addGame}/>}
+  </main>
+  <nav className="nav">{[["home","⌂"],["train","🏀"],["progress","↗"],["goals","⚑"],["games","🏆"]].map(([k,i])=><button className={tab===k?"active":""} onClick={()=>setTab(k)} key={k}>{i}<br/>{k}</button>)}</nav>
+  {toast&&<div className="toast">{toast}</div>}
+ </div>
+}
+function Home({s,setS,ratings,overall,streak,quick,setTab}){
+ const recent=s.logs.slice(0,5), week=s.logs.filter(x=>daysAgo(x.date)<7).length;
+ const weakest=ALL.slice().sort((a,b)=>ratings[a]-ratings[b])[0];
+ return <div>
+  <div className="card"><div className="hero"><div><div className="eyebrow">PLAYER PROFILE</div><input style={{fontSize:25,fontWeight:850,width:"180px",background:"transparent",border:0,borderBottom:"1px solid var(--rim)",borderRadius:0,padding:"2px 0"}} value={s.profile.name} onChange={e=>setS({...s,profile:{name:e.target.value}})}/></div><div className="rating"><strong>{overall}</strong><small>OVERALL</small></div></div>
+   <div className="grid3" style={{marginTop:14}}>{[["🔥",streak,"STREAK"],["📅",week,"THIS WEEK"],["🎯",ratings.shooting,"SHOOT"]].map(x=><div className="stat" key={x[2]}><strong>{x[0]} {x[1]}</strong><span>{x[2]}</span></div>)}</div>
+  </div>
+  <div className="card"><div className="eyebrow">SMART COACH</div><h3>Train {CATS[weakest].label}</h3><p className="muted">Your lowest current training rating is {ratings[weakest]}. Start here to bring your overall game up.</p><button className="btn full" onClick={()=>quick(weakest)}>Start recommended workout</button></div>
+  <div className="section"><h2>Quick Log</h2></div><div className="grid2">{ALL.map(c=><button className="card" style={{margin:0,textAlign:"left",borderLeft:"3px solid "+CATS[c].color}} onClick={()=>quick(c)} key={c}><b>{CATS[c].label}</b><div className="muted">{ratings[c]} rating</div></button>)}</div>
+  <div className="section"><h2>Skill Ratings</h2></div><div className="card">{ALL.map(c=><div key={c} style={{marginBottom:10}}><div style={{display:"flex",justifyContent:"space-between",fontSize:12}}><span>{CATS[c].label}</span><b>{ratings[c]}</b></div><div className="progress"><i style={{width:ratings[c]+"%",background:CATS[c].color}}/></div></div>)}</div>
+  <div className="section"><h2>Recent</h2></div>{recent.length?<div className="list">{recent.map(x=><div className="row" key={x.id}><div className="grow"><b>{x.drill}</b><div className="muted">{CATS[x.cat].label} · {x.date}</div></div><b className="gold">{x.makes!=null?x.makes+"/"+x.attempts:x.minutes+" min"}</b></div>)}</div>:<div className="card muted">No sessions yet. Start your first workout.</div>}
+ </div>
+}
+function Train({s,cat,setCat,addLog}){
+ const [show,setShow]=useState(false),[drill,setDrill]=useState(CATS[cat].drills[0][0]),[makes,setMakes]=useState(""),[att,setAtt]=useState(""),[min,setMin]=useState(""),[notes,setNotes]=useState(""),[done,setDone]=useState({});
+ useEffect(()=>setDrill(CATS[cat].drills[0][0]),[cat]);
+ const c=CATS[cat], entries=s.logs.filter(x=>x.cat===cat);
+ const submit=()=>{if(c.mode==="makes"){let a=+att,m=Math.min(+makes||0,a);if(!a)return;addLog({cat,drill,date:today(),makes:m,attempts:a,notes})}else{if(!(+min>0))return;addLog({cat,drill,date:today(),minutes:+min,notes})}setShow(false);setMakes("");setAtt("");setMin("");setNotes("")};
+ return <div>
+  <div className="tabs">{ALL.map(k=><button className={cat===k?"active":""} onClick={()=>setCat(k)} key={k}>{CATS[k].label}</button>)}</div>
+  <div className="card" style={{borderLeft:"3px solid "+c.color}}><div className="eyebrow">{c.label}</div><h2>{entries.length} sessions</h2><p className="muted">Your current rating: <b style={{color:c.color}}>{rating(s.logs,cat)}</b></p><button className="btn" onClick={()=>setShow(!show)}>{show?"Close":"Log Session"}</button></div>
+  {show&&<div className="card"><div className="field"><label>Drill</label><select value={drill} onChange={e=>setDrill(e.target.value)}>{c.drills.map(d=><option key={d[0]}>{d[0]}</option>)}</select></div>{c.mode==="makes"?<div className="grid2"><div className="field"><label>Makes</label><input type="number" min="0" value={makes} onChange={e=>setMakes(e.target.value)}/></div><div className="field"><label>Attempts</label><input type="number" min="1" value={att} onChange={e=>setAtt(e.target.value)}/></div></div>:<div className="field"><label>Minutes</label><input type="number" min="1" value={min} onChange={e=>setMin(e.target.value)}/></div>}<div className="field"><label>Notes</label><input value={notes} onChange={e=>setNotes(e.target.value)} placeholder="How did it feel?"/></div><button className="btn full" onClick={submit}>Save Session</button></div>}
+  <div className="section"><h2>Today's Workout</h2><span className="muted">AI-style recommendation</span></div>
+  {c.drills.map((d,i)=><div className={"workout "+(done[i]?"done":"")} key={d[0]}><button className="check" onClick={()=>setDone({...done,[i]:!done[i]})}>{done[i]?"✓":""}</button><strong>{i+1}. {d[0]}</strong><p>{d[1]}</p></div>)}
+  <div className="section"><h2>Session History</h2></div>{entries.length?<div className="list">{entries.map(x=><div className="row" key={x.id}><div className="grow"><b>{x.drill}</b><div className="muted">{x.date}</div></div><b className="gold">{x.makes!=null?x.makes+"/"+x.attempts:x.minutes+" min"}</b></div>)}</div>:<div className="card muted">No {c.label.toLowerCase()} sessions logged.</div>}
+ </div>
+}
+function Progress({s,ratings,overall}){
+ const total=s.logs.length, week=s.logs.filter(x=>daysAgo(x.date)<7).length;
+ const makes=s.logs.filter(x=>x.makes!=null),m=makes.reduce((a,x)=>a+x.makes,0),a=makes.reduce((a,x)=>a+x.attempts,0);
+ const gp=s.games.length?Math.round(s.games.reduce((a,x)=>a+x.pts,0)/s.games.length*10)/10:0;
+ return <div><div className="grid2"><div className="stat"><strong>{total}</strong><span>ALL SESSIONS</span></div><div className="stat"><strong>{week}</strong><span>7-DAY VOLUME</span></div><div className="stat"><strong>{overall}</strong><span>OVERALL</span></div><div className="stat"><strong>{gp}</strong><span>PPG</span></div></div>
+ <div className="section"><h2>Development</h2></div><div className="card">{ALL.map(c=><div key={c} style={{marginBottom:12}}><div style={{display:"flex",justifyContent:"space-between"}}><span>{CATS[c].label}</span><b>{ratings[c]}</b></div><div className="progress"><i style={{width:ratings[c]+"%",background:CATS[c].color}}/></div></div>)}</div>
+ <div className="section"><h2>Shooting</h2></div><div className="grid3"><div className="stat"><strong>{pct(m,a)}%</strong><span>FG</span></div><div className="stat"><strong>{m}</strong><span>MAKES</span></div><div className="stat"><strong>{a}</strong><span>ATTEMPTS</span></div></div>
+ <div className="section"><h2>Game Production</h2></div>{s.games.length?<div className="card"><div className="grid3"><div className="stat"><strong>{gp}</strong><span>PPG</span></div><div className="stat"><strong>{(s.games.reduce((x,g)=>x+g.reb,0)/s.games.length).toFixed(1)}</strong><span>RPG</span></div><div className="stat"><strong>{(s.games.reduce((x,g)=>x+g.ast,0)/s.games.length).toFixed(1)}</strong><span>APG</span></div></div></div>:<div className="card muted">Log games to unlock production trends.</div>}</div>
+}
+function Goals({s,setS,addGoal}){
+ const [form,setForm]=useState(false),[title,setTitle]=useState(""),[target,setTarget]=useState(""),[unit,setUnit]=useState("reps");
+ const add=()=>{if(!title||!(+target>0))return;addGoal({title,target:+target,current:0,unit});setTitle("");setTarget("");setForm(false)};
+ return <div><div className="section"><h2>Goals</h2><button className="btn" onClick={()=>setForm(!form)}>{form?"Close":"New Goal"}</button></div>{form&&<div className="card"><div className="field"><label>Goal</label><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Make 500 threes"/></div><div className="grid2"><div className="field"><label>Target</label><input type="number" value={target} onChange={e=>setTarget(e.target.value)}/></div><div className="field"><label>Unit</label><input value={unit} onChange={e=>setUnit(e.target.value)}/></div></div><button className="btn full" onClick={add}>Create Goal</button></div>}
+ <div className="list">{s.goals.map(g=><div className="card" key={g.id}><div style={{display:"flex",justifyContent:"space-between"}}><b>{g.title}</b><button className="btn secondary" onClick={()=>setS({...s,goals:s.goals.filter(x=>x.id!==g.id)})}>Delete</button></div><div className="muted" style={{margin:"6px 0"}}>{g.current} / {g.target} {g.unit}</div><div className="progress"><i style={{width:Math.min(100,g.current/g.target*100)+"%"}}/></div><div style={{marginTop:8,display:"flex",gap:6}}><button className="btn secondary" onClick={()=>setS({...s,goals:s.goals.map(x=>x.id===g.id?{...x,current:Math.max(0,x.current-1)}:x)})}>−</button><button className="btn" onClick={()=>setS({...s,goals:s.goals.map(x=>x.id===g.id?{...x,current:x.current+1}:x)})}>+1</button></div></div>)}</div>{!s.goals.length&&<div className="card muted">No goals yet.</div>}</div>
+}
+function Games({s,addGame}){
+ const [form,setForm]=useState(false),[v,setV]=useState({opponent:"",pts:"",reb:"",ast:"",stl:"",blk:"",tov:"",fgm:"",fga:"",tpm:"",tpa:"",ftm:"",fta:""});
+ const set=(k,x)=>setV({...v,[k]:x});const save=()=>{if(!v.pts)return;addGame({...v,date:today(),...Object.fromEntries(Object.entries(v).filter(([k])=>k!=="opponent").map(([k,x])=>[k,+x||0]))});setForm(false)};
+ return <div><div className="section"><h2>Games</h2><button className="btn" onClick={()=>setForm(!form)}>{form?"Close":"Log Game"}</button></div>{form&&<div className="card"><div className="field"><label>Opponent</label><input value={v.opponent} onChange={e=>set("opponent",e.target.value)}/></div><div className="grid3">{["pts","reb","ast","stl","blk","tov","fgm","fga","tpm","tpa","ftm","fta"].map(k=><div className="field" key={k}><label>{k.toUpperCase()}</label><input type="number" value={v[k]} onChange={e=>set(k,e.target.value)}/></div>)}</div><button className="btn full" onClick={save}>Save Game</button></div>}
+ <div className="list">{s.games.map(g=><div className="card" key={g.id}><div style={{display:"flex",justifyContent:"space-between"}}><div><b>vs {g.opponent||"Opponent"}</b><div className="muted">{g.date}</div></div><strong className="accent" style={{fontSize:24}}>{g.pts} PTS</strong></div><div className="grid4" style={{marginTop:12}}>{[["reb","REB"],["ast","AST"],["stl","STL"],["blk","BLK"],["tov","TOV"],["fgm","FGM"],["tpm","3PM"],["ftm","FTM"]].map(x=><div className="stat" key={x[0]}><strong>{g[x[0]]}</strong><span>{x[1]}</span></div>)}</div></div>)}</div>{!s.games.length&&<div className="card muted">No games logged yet.</div>}</div>
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+</script></body></html>
